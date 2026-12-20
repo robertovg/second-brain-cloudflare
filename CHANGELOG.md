@@ -4,6 +4,10 @@ All notable changes to Second Brain are documented here. Version numbers match `
 
 ## [Unreleased]
 
+**New**
+
+- The dashboard has a Kanban tab for `#task` memories. Columns follow To Do, In Progress, In Review, Blocked, and Done. Cards can be dragged on a desktop or moved with the control on each card on a phone. Project, tag, and text filters sit above the board. Moves rewrite workflow tags through the existing update API and leave every other tag in place.
+
 **Other**
 
 - An `installer-vX.Y.Z` release also publishes that version to the MCP Registry (`io.github.rahilp/second-brain`). The registry publish does not block the desktop installer.
