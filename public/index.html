@@ -260,6 +260,11 @@
                   </select><i class="ti ti-chevron-down"></i></span>
                 </span>
               </div>
+              <select class="filter-field" id="task-visibility-recent" onchange="onTaskVisibilityChange(this.value)" aria-label="Task visibility" data-i18n="memories.taskVisibility" data-i18n-attr="aria-label">
+                <option value="exclude-done" data-i18n="memories.excludeDoneTasks" selected>Exclude done tasks</option>
+                <option value="exclude-tasks" data-i18n="memories.excludeTasks">Exclude tasks</option>
+                <option value="all" data-i18n="memories.includeAllTasks">Include all tasks</option>
+              </select>
               <!-- Selection is a mode, entered deliberately: a checkbox on every
                    card would permanently reframe the screen people READ as an
                    editing surface. Team brains only — renderBulkBar() in

@@ -29,13 +29,31 @@ async function loadTags() {
   } catch {}
 }
 
+function syncTaskVisibilityControl() {
+  const el = document.getElementById('task-visibility-recent')
+  if (el) el.value = selectedTaskVisibility
+}
+
+function onTaskVisibilityChange(value) {
+  selectedTaskVisibility = value === 'exclude-tasks' || value === 'all' ? value : 'exclude-done'
+  syncTaskVisibilityControl()
+  if (currentTab !== 'memories') return
+  if (memoryView === 'graph' && typeof loadGraph === 'function') loadGraph()
+  else applyRecentFilters()
+}
+
 function onTagChange(tag) {
   selectedTag = tag
+  selectedTaskVisibility = taskVisibilityForTag(selectedTaskVisibility, tag)
+  syncTaskVisibilityControl()
   ;['tag-filter-recent', 'tag-filter-recall'].forEach((id) => {
     const el = document.getElementById(id)
     if (el) el.value = tag
   })
-  if (currentTab === 'memories') applyRecentFilters()
+  if (currentTab === 'memories') {
+    if (memoryView === 'graph' && typeof loadGraph === 'function') loadGraph()
+    else applyRecentFilters()
+  }
 }
 
 function onTimeRangeChange(val) {
@@ -77,6 +95,7 @@ function applyRecentFilters() {
     }
     entries = entries.filter((e) => e.created_at >= cutoff)
   }
+  entries = entries.filter((e) => memoryPassesTaskVisibility(e, selectedTaskVisibility))
   renderRecent(entries)
 }
 
@@ -147,9 +166,12 @@ function setMemoryView(mode) {
   document.getElementById('recent-list').hidden = graphing
   document.getElementById('mem-graph').hidden = !graphing
   // Time and tag narrow a list; the graph draws its own slice of the corpus and
-  // would silently ignore them, so they step aside for the legend.
+  // would silently ignore them, so they step aside for the legend. Task
+  // visibility still applies to the graph, so that control stays on screen.
   document.getElementById('mem-filters').hidden = graphing
   document.getElementById('mem-legend').hidden = !graphing
+  const taskVis = document.getElementById('task-visibility-recent')
+  if (taskVis) taskVis.hidden = false
   // Selection is over what is ON SCREEN, and the graph has no cards on it. The
   // mode and its set leave with the list rather than staying live over rows
   // nobody can see: #mem-select-btn is a sibling of #mem-filters and

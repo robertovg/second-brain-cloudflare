@@ -916,6 +916,63 @@ function filterGraphByActor(nodes, edges, name) {
   };
 }
 
+/** Tags on a list row (JSON string) or a graph node (array). */
+function memoryTagsOf(entry) {
+  if (!entry) return []
+  if (Array.isArray(entry.tags)) return entry.tags.map((t) => String(t))
+  if (typeof entry.tags !== 'string' || !entry.tags) return []
+  try {
+    const parsed = JSON.parse(entry.tags)
+    return Array.isArray(parsed) ? parsed.map((t) => String(t)) : []
+  } catch {
+    return []
+  }
+}
+
+function memoryHasTag(entry, tag) {
+  const want = String(tag || '')
+    .replace(/^#/, '')
+    .trim()
+    .toLowerCase()
+  if (!want) return false
+  return memoryTagsOf(entry).some((t) => t.trim().toLowerCase() === want)
+}
+
+/**
+ * Memories task visibility. Default is exclude-done: hide completed #task
+ * rows, keep open tasks and everything that is not a task.
+ *   exclude-done  hide memories tagged both task and task:done
+ *   exclude-tasks hide every memory tagged task
+ *   all           show every memory
+ */
+function memoryPassesTaskVisibility(entry, mode) {
+  const tags = memoryTagsOf(entry).map((t) => t.trim().toLowerCase())
+  const isTask = tags.includes('task')
+  if (mode === 'all') return true
+  if (mode === 'exclude-tasks') return !isTask
+  return !(isTask && tags.includes('task:done'))
+}
+
+/** If an explicit tag pick would be hidden by the current mode, show all tasks. */
+function taskVisibilityForTag(mode, tag) {
+  const want = String(tag || '')
+    .replace(/^#/, '')
+    .trim()
+    .toLowerCase()
+  if (want === 'task:done' && mode !== 'all') return 'all'
+  if (want === 'task' && mode === 'exclude-tasks') return 'all'
+  return mode || 'exclude-done'
+}
+
+function filterGraphByTaskVisibility(nodes, edges, mode) {
+  const keptNodes = (nodes || []).filter((n) => memoryPassesTaskVisibility(n, mode || 'exclude-done'))
+  const kept = new Set(keptNodes.map((n) => n.id))
+  return {
+    nodes: keptNodes,
+    edges: (edges || []).filter((e) => kept.has(e.source) && kept.has(e.target)),
+  }
+}
+
 /* Phyllotaxis (sunflower) offsets for k node centers inside a disc of radius R.
  * A single node sits at the exact center. Returns [{x, y}] relative to the disc center. */
 function packGraphNodes(k, R) {
@@ -1176,5 +1233,5 @@ if (typeof module !== 'undefined' && module.exports) {
   // downloadTextFile is deliberately absent: it needs a live URL and Blob, and
   // it is exercised through its two callers (exportMemories in js/settings.js
   // and exportActivityCsv in js/activity.js) rather than in isolation.
-  module.exports = { escHtml, escAttr, toDateStr, parseRecallResult, normalizeEntry, vectorizeHealthBanner, vectorizeBannerHtml, syncVectorizeBanner, workspaceFilterChip, syncWorkspaceFilterChip, isSystemTag, humanTags, projectTagsOf, projectChipsHtml, assignGraphClusters, packGraphNodes, packGraphCircles, filterGraphByActor, captureDefaultKey, csvCell, csvDocument, layerChipHtml, standingBadgeHtml, heldReason, heldChipHtml, editedCanonicalAt, providerName };
+  module.exports = { escHtml, escAttr, toDateStr, parseRecallResult, normalizeEntry, vectorizeHealthBanner, vectorizeBannerHtml, syncVectorizeBanner, workspaceFilterChip, syncWorkspaceFilterChip, isSystemTag, humanTags, projectTagsOf, projectChipsHtml, assignGraphClusters, packGraphNodes, packGraphCircles, filterGraphByActor, memoryTagsOf, memoryHasTag, memoryPassesTaskVisibility, taskVisibilityForTag, filterGraphByTaskVisibility, captureDefaultKey, csvCell, csvDocument, layerChipHtml, standingBadgeHtml, heldReason, heldChipHtml, editedCanonicalAt, providerName };
 }
