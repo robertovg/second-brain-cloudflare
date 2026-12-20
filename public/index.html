@@ -849,6 +849,15 @@
 
         <div class="menu-group">
           <div class="menu-group-label" data-i18n="menu.groupThisApp">This app</div>
+          <div class="team-open-row">
+            <i class="ti ti-layout-kanban"></i>
+            <span data-i18n="menu.kanbanBoard">Kanban board</span>
+            <label class="sb-switch">
+              <input type="checkbox" class="sb-switch-input" id="kanban-enabled-toggle" checked onchange="setKanbanEnabled(this.checked)" />
+              <span class="sb-switch-track"><span class="sb-switch-knob"></span></span>
+            </label>
+          </div>
+          <p class="digest-note" data-i18n="menu.kanbanBoardHelp">Shows the Kanban tab and the Memories task visibility filter. Turn this off to keep Memories as a plain list and graph.</p>
           <div class="theme-row">
             <span class="theme-row-label" data-i18n="menu.language">Language</span>
             <div class="theme-toggle" id="locale-toggle">

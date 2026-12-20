@@ -44,8 +44,10 @@ function onTaskVisibilityChange(value) {
 
 function onTagChange(tag) {
   selectedTag = tag
-  selectedTaskVisibility = taskVisibilityForTag(selectedTaskVisibility, tag)
-  syncTaskVisibilityControl()
+  if (typeof isKanbanEnabled !== 'function' || isKanbanEnabled()) {
+    selectedTaskVisibility = taskVisibilityForTag(selectedTaskVisibility, tag)
+    syncTaskVisibilityControl()
+  }
   ;['tag-filter-recent', 'tag-filter-recall'].forEach((id) => {
     const el = document.getElementById(id)
     if (el) el.value = tag
@@ -95,11 +97,14 @@ function applyRecentFilters() {
     }
     entries = entries.filter((e) => e.created_at >= cutoff)
   }
-  entries = entries.filter((e) => memoryPassesTaskVisibility(e, selectedTaskVisibility))
+  if (typeof isKanbanEnabled !== 'function' || isKanbanEnabled()) {
+    entries = entries.filter((e) => memoryPassesTaskVisibility(e, selectedTaskVisibility))
+  }
   renderRecent(entries)
 }
 
 function switchTab(tab) {
+  if (tab === 'kanban' && typeof isKanbanEnabled === 'function' && !isKanbanEnabled()) tab = 'home'
   const previousTab = currentTab
   currentTab = tab
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'))
@@ -114,7 +119,7 @@ function switchTab(tab) {
   // The registry is small and changes rarely, but a project created from an AI
   // tool while this window sat open is exactly what someone arriving here wants.
   // Pressing the tab you are already on is the way back out of a project.
-  if (tab === 'kanban' && typeof loadKanbanBoard === 'function') loadKanbanBoard()
+  if (tab === 'kanban' && typeof loadKanbanBoard === 'function' && (typeof isKanbanEnabled !== 'function' || isKanbanEnabled())) loadKanbanBoard()
   if (tab === 'projects' && typeof loadProjects === 'function') {
     if (previousTab === 'projects' && typeof backToProjects === 'function') backToProjects()
     else loadProjects()

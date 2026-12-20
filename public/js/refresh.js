@@ -55,7 +55,7 @@ async function refreshAll({ list = true } = {}) {
     // The Kanban tab pages GET /list?tag=task on its own. Refresh it only while
     // it is the screen on show, so a memories-list mutation does not also pull
     // every task on a window that is not looking at the board.
-    if (typeof currentTab !== 'undefined' && currentTab === 'kanban' && typeof loadKanbanBoard === 'function') {
+    if (typeof currentTab !== 'undefined' && currentTab === 'kanban' && typeof loadKanbanBoard === 'function' && (typeof isKanbanEnabled !== 'function' || isKanbanEnabled())) {
       jobs.push(loadKanbanBoard())
     }
     // Only when it is open. The sheet reloads itself on open, so this covers the

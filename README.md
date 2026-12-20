@@ -315,7 +315,7 @@ A successful response looks like `{"ok":true,"id":"..."}`.
 - **OpenCode:** a native V2 plugin that recalls project context before the first model call and saves the conversation when a session goes quiet or ends ([`integrations/opencode-plugin/`](integrations/opencode-plugin/))
 - **VS Code Copilot (Local harness):** session-start recall ([`integrations/vscode-copilot-hooks/`](integrations/vscode-copilot-hooks/))
 - **Gemini CLI:** session-start recall ([`integrations/gemini-cli-hooks/`](integrations/gemini-cli-hooks/))
-- **Dashboard:** Capture, recall, browse, graph, share, back up, and restore from the built-in web interface
+- **Dashboard:** Capture, recall, browse, graph, share, back up, and restore from the built-in web interface. An optional Kanban tab shows `#task` memories in To Do, In Progress, In Review, Blocked, and Done. Memories can hide completed tasks, hide every task, or show all tasks. Settings can turn the Kanban board and that Memories filter off, which restores the plain list and graph.
 
 Not yet supported, revisit later: **Windsurf** (the Cascade editor — no documented session-start context injection event, only a post-response hook; this assessment predates and does not apply to the current Devin CLI/Desktop, which is supported above); **Oh My Pi** (a plugin/event-callback API, not stdin/stdout scripts, so it needs its own integration model rather than an adapter like the ones above).
 

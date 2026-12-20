@@ -18,6 +18,10 @@
 // land in the right column.
 
 const KANBAN_COLUMNS = ['todo', 'progress', 'review', 'blocked', 'done']
+/** Dashboard preference. Default on so this fork shows the board immediately.
+ * Upstream can flip this constant to false if the feature should be opt-in. */
+const KANBAN_ENABLED_DEFAULT = true
+const KANBAN_ENABLED_KEY = 'sb_kanban_enabled'
 const KANBAN_PAGE = 100
 const KANBAN_MAX_PAGES = 20
 const KANBAN_AGENT_LOG_TAGS = ['claude-response', 'codex-response', 'devin-response', 'build-log', 'resume-playbook']
@@ -41,6 +45,42 @@ let kanbanSearch = ''
 let kanbanAddColumn = 'todo'
 let kanbanDragId = null
 let kanbanMoveLock = false
+
+function isKanbanEnabled() {
+  try {
+    const stored = localStorage.getItem(KANBAN_ENABLED_KEY)
+    if (stored === '0' || stored === 'false') return false
+    if (stored === '1' || stored === 'true') return true
+  } catch {}
+  return KANBAN_ENABLED_DEFAULT
+}
+
+function setKanbanEnabled(on) {
+  try {
+    localStorage.setItem(KANBAN_ENABLED_KEY, on ? '1' : '0')
+  } catch {}
+  applyKanbanEnabled()
+}
+
+function applyKanbanEnabled() {
+  const on = isKanbanEnabled()
+  ;['sb-tab-kanban', 'tab-kanban'].forEach((id) => {
+    const el = document.getElementById(id)
+    if (el) el.style.display = on ? '' : 'none'
+  })
+  const selector = document.getElementById('task-visibility-recent')
+  if (selector) selector.hidden = !on
+  const toggle = document.getElementById('kanban-enabled-toggle')
+  if (toggle) toggle.checked = on
+  if (!on && typeof currentTab !== 'undefined' && currentTab === 'kanban' && typeof switchTab === 'function') {
+    switchTab('home')
+    return
+  }
+  if (typeof currentTab !== 'undefined' && currentTab === 'memories') {
+    if (typeof memoryView !== 'undefined' && memoryView === 'graph' && typeof loadGraph === 'function') loadGraph()
+    else if (typeof applyRecentFilters === 'function') applyRecentFilters()
+  }
+}
 
 function parseKanbanTags(tags) {
   if (Array.isArray(tags)) return tags.map((t) => String(t))
@@ -194,6 +234,7 @@ async function fetchKanbanPage(before) {
 }
 
 async function loadKanbanBoard() {
+  if (!isKanbanEnabled()) return
   const board = document.getElementById('kanban-board')
   if (!board) return
   if (kanbanLoading) return
@@ -502,6 +543,8 @@ async function moveKanbanCard(id, column) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     KANBAN_COLUMNS,
+    KANBAN_ENABLED_DEFAULT,
+    isKanbanEnabled,
     parseKanbanTags,
     isKanbanTask,
     classifyKanbanColumn,
